@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
     escucharProductos,
-    type Producto
+    type Producto,
+    eliminarProducto
 } from "../services/productosService";
 
 interface Props {
@@ -18,6 +19,15 @@ export const ProductoLista = ({ onEditar }: Props) => {
         return () => unsubscribe();
 
     }, []);
+
+    const handleEliminar = async (id: string) => {
+        try {
+            await eliminarProducto(id);
+            console.log("El producto fue eliminado");
+        } catch (error) {
+            console.log("Error", error);
+        }
+    };
 
     return (
         <div>
@@ -47,6 +57,10 @@ export const ProductoLista = ({ onEditar }: Props) => {
 
                             <button onClick={() => onEditar(producto)}>
                                 EDITAR
+                            </button>
+
+                            <button onClick={() => handleEliminar(producto.id)}>
+                                ELIMINAR
                             </button>
                         </div>
                     ))

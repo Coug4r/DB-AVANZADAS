@@ -16,6 +16,10 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '../firebase';
+export interface Proveedor {
+    nombre: string,
+    ciudad: string
+}
 
 export interface Producto {
     id: string,
@@ -31,7 +35,8 @@ export const guardarProducto = async (
     nombre: string,
     categoria: string,
     precio: number,
-    stock: number
+    stock: number,
+    proveedor: Proveedor
 ) => {
     try {
         const docRef = await addDoc(collection(db, "productos"), {
@@ -39,6 +44,10 @@ export const guardarProducto = async (
             categoria,
             precio: Number(precio),
             stock: Number(stock),
+            proveedor: {
+                nombre: proveedor.nombre.trim(),
+                ciudad: proveedor.ciudad.trim()
+            }
         });
         console.log("Producto creado: ", docRef.id)
     } catch (error) {
@@ -70,7 +79,8 @@ export const actualizarProducto = async (
     nombre: string,
     categoria: string,
     precio: number,
-    stock: number
+    stock: number,
+    proveedor: Proveedor
 ) => {
     const productoRef = doc(db, "productos", id);
 
@@ -78,6 +88,31 @@ export const actualizarProducto = async (
         nombre,
         categoria,
         precio,
-        stock
+        stock,
+        proveedor
     });
+}
+
+export const eliminarProducto = async (id: string) => {
+    const productoRef = doc(db, "productos", id);
+
+    await deleteDoc(productoRef);
+}
+
+export const obtenerProductosDisponibles = async (): Promise<Producto[]> => {
+    const consulta = query(
+        collection(db, "productos"),
+        where("categoria", "==", "Tecnología"),
+        where("stock", ">", 0),
+        orderBy("stock", "asc")
+    );
+
+    const querySnapshot = await getDocs(consulta);
+
+    const productos = querySnapshot.docs.map((documento) => ({
+        id: documento.id,
+        ...documento.data()
+    })) as Producto[];
+
+    return productos;
 }

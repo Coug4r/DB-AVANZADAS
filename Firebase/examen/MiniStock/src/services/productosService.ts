@@ -64,3 +64,20 @@ export const escucharProductos = (
 
     return unsubscribe;
 }
+
+export const actualizarProducto = async (
+    id: string,
+    nombre: string,
+    categoria: string,
+    precio: number,
+    stock: number
+) => {
+    const productoRef = doc(db, "productos", id);
+
+    await updateDoc(productoRef, {
+        nombre,
+        categoria,
+        precio,
+        stock
+    });
+}

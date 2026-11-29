@@ -1,92 +1,74 @@
 import { useState, type SubmitEvent } from "react";
-import { guardarProducto } from "../services/productosService";
+import { actualizarProducto, guardarProducto, type Producto } from "../services/productosService";
 
-export const ProductsForm = () => {
-    const [nombre, setNombre] = useState("");
-    const [categoria, setCategoria] = useState("");
-    const [precio, setPrecio] = useState("");
-    const [stock, setStock] = useState("");
-    const [error, setError] = useState("");
+interface Props {
+    productoEditar: Producto | null;
+}
 
-    const guardar = async (e: SubmitEvent<HTMLFormElement>) => {
+export const ProductsForm = ({ productoEditar }: Props) => {
+    const [nombre, setNombre] = useState(productoEditar?.nombre ?? "");
+    const [categoria, setCategoria] = useState(productoEditar?.categoria ?? "");
+    const [precio, setPrecio] = useState(productoEditar?.precio.toString() ?? "");
+    const [stock, setStock] = useState(productoEditar?.stock.toString() ?? "");
+
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setError("");
-
-        const nombreLimpio = nombre.trim();
-        const categoriaLimpia = categoria.trim();
-        const precioNum = Number(precio);
-        const stockNum = Number(stock);
-
-        
-        if (!nombreLimpio || !categoriaLimpia || precio === "" || stock === "") {
-            setError("Todos los campos son obligatorios y no pueden estar vacíos.");
-            return;
-        }
-
-       
-        if (isNaN(precioNum) || precioNum < 0 || isNaN(stockNum) || stockNum < 0) {
-            setError("El precio y el stock no pueden ser negativos.");
-            return;
-        }
-
         try {
-            const id = await guardarProducto(nombreLimpio, categoriaLimpia, precioNum, stockNum);
-            console.log("Producto creado:", id);
 
-            setNombre("");
-            setCategoria("");
-            setPrecio("");
-            setStock("");
-        } catch (err) {
-            console.error("Error al crear producto", err);
-            setError("No se pudo guardar el producto.");
+            if (productoEditar) {
+                await actualizarProducto(productoEditar.id, nombre,categoria, Number(precio), Number(stock));
+                console.log("Producto actualizado")
+            } else {
+                const id = await guardarProducto(nombre, categoria, Number(precio), Number(stock));
+                console.log("Producto creado:", id);
+
+                setNombre("");
+                setPrecio("");
+                setStock("");
+            }
+        } catch (error) {
+            console.error("Error al guardar:", error);
         }
     };
 
     return (
-        <div>
-            <h1>Ingresar Productos</h1>
-            {error && <p style={{ color: "red" }}>{error}</p>}
+        <div className="form-section">
+            <h1 className="form-title">Registro de Produccion</h1>
+            <div>
+                <form className="product-form" onSubmit={handleSubmit}>
+                    <input
+                        className="form-input"
+                        type='text'
+                        placeholder='Nombre'
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                    />
 
-            <form onSubmit={guardar}>
-                <input
-                    type="text"
-                    placeholder="Nombre"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    required
-                />
+                    <input
+                        className="form-input"
+                        type='text'
+                        placeholder='Categoria'
+                        value={categoria}
+                        onChange={(e) => setCategoria(e.target.value)}
+                    />
 
-                <input
-                    type="text"
-                    placeholder="Categoria"
-                    value={categoria}
-                    onChange={(e) => setCategoria(e.target.value)}
-                    required
-                />
-
-                <input
-                    type="number"
-                    placeholder="Precio"
-                    min="0"
-                    step="0.01" 
-                    value={precio}
-                    onChange={(e) => setPrecio(e.target.value)}
-                    required
-                />
-
-                <input
-                    type="number"
-                    placeholder="Stock"
-                    min="0"
-                    step="1" 
-                    value={stock}
-                    onChange={(e) => setStock(e.target.value)}
-                    required
-                />
-
-                <button type="submit">Crear</button>
-            </form>
+                    <input
+                        className="form-input"
+                        type='number'
+                        placeholder='Precio'
+                        value={precio}
+                        onChange={(e) => setPrecio(e.target.value)}
+                    />
+                    <input
+                        className="form-input"
+                        type='number'
+                        placeholder='Stock'
+                        value={stock}
+                        onChange={(e) => setStock(e.target.value)}
+                    />
+                    <button className="form-button" type='submit'>{productoEditar? "Actualizar" : "Guardar"}</button>
+                </form>
+            </div>
         </div>
     );
 };

@@ -4,7 +4,11 @@ import {
     type Producto
 } from "../services/productosService";
 
-export const ProductoLista = () => {
+interface Props {
+    onEditar: (producto: Producto) => void;
+}
+
+export const ProductoLista = ({ onEditar }: Props) => {
     const [productos, setProductos] = useState<Producto[]>([]);
 
     useEffect(() => {
@@ -40,6 +44,10 @@ export const ProductoLista = () => {
                             <p>
                                 Stock: {producto.stock}
                             </p>
+
+                            <button onClick={() => onEditar(producto)}>
+                                EDITAR
+                            </button>
                         </div>
                     ))
                 }

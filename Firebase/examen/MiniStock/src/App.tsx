@@ -2,10 +2,15 @@ import './App.css'
 import { useState } from 'react'
 import { ProductsForm } from './components/productosForm'
 import { ProductoLista } from './components/productList'
-
+import { type Producto } from './services/productosService'
 function App() {
   const [vista, setVista] = useState<'registro' | 'lista' >('registro')
+  const [productoEditar, setProductoEditar] = useState<Producto | null>(null);
 
+  const handleEditar = (producto: Producto | null) => {
+    setProductoEditar(producto);
+    setVista('registro');
+  };
   return (
     <div className="app-container">
       <nav className="navbar">
@@ -15,7 +20,7 @@ function App() {
         <div className="navbar-links">
           <button
             className={`nav-btn ${vista === 'registro' ? 'active' : ''}`}
-            onClick={() => setVista('registro')}
+            onClick={() => handleEditar(null)}
           >
             Registrar Producto
           </button>
@@ -30,9 +35,9 @@ function App() {
 
       <main className="main-content">
         {vista === 'registro' ? (
-          <ProductsForm />
+          <ProductsForm key={productoEditar?.id ?? "nuevo"} productoEditar={productoEditar}/>
         ) : (
-          <ProductoLista />
+          <ProductoLista onEditar={handleEditar}/>
         )}
       </main>
     </div>

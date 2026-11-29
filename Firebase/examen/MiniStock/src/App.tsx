@@ -2,14 +2,14 @@
 import './App.css'
 import { useState } from 'react'
 import { ProductsForm } from './components/productosForm'
-import { ProductoLista } from './components/productList'
+import { ProductoLista, ProductoListaPaginado } from './components/productList'
 import {
   obtenerProductosDisponibles,
   type Producto
 } from './services/productosService'
 
 function App() {
-  const [vista, setVista] = useState<'registro' | 'lista' | 'disponibles'>('registro')
+  const [vista, setVista] = useState<'registro' | 'lista' | 'disponibles' | 'listaPag'>('registro')
   const [productoEditar, setProductoEditar] = useState<Producto | null>(null);
   const [productosDisponibles, setProductosDisponibles] = useState<Producto[]>([]);
 
@@ -56,6 +56,13 @@ function App() {
           >
             Buscar Disponibles
           </button>
+
+          <button
+            className={`nav-btn ${vista === 'listaPag' ? 'active' : ''}`}
+            onClick={() => setVista('listaPag')}
+          >
+            Lista de Productos Paginado
+          </button>
         </div>
       </nav>
 
@@ -67,6 +74,8 @@ function App() {
           />
         ) : vista === 'lista' ? (
           <ProductoLista onEditar={handleEditar} />
+        ) : vista === 'listaPag' ? (
+          <ProductoListaPaginado />
         ) : (
           <div>
             <h2>Productos Disponibles</h2>

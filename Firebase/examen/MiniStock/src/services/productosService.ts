@@ -12,7 +12,7 @@ import {
     limit,
     QueryDocumentSnapshot,
     type DocumentData,
-    startAfter,
+    startAfter
 } from 'firebase/firestore';
 
 import { db } from '../firebase';
@@ -115,4 +115,25 @@ export const obtenerProductosDisponibles = async (): Promise<Producto[]> => {
     })) as Producto[];
 
     return productos;
+}
+
+export const obtenerProductoPaginados = async (ultimoDocumento?: QueryDocumentSnapshot<DocumentData>) => {
+    let consulta;
+    if (ultimoDocumento) {
+        consulta = query(collection(db, "productos"), orderBy("precio", "asc"), startAfter(ultimoDocumento),
+            limit(5))
+    } else {
+        consulta = query(collection(db, "productos"), orderBy("precio", "asc"), limit(5))
+    }
+
+    const snapshot = await getDocs(consulta);
+
+    const productos = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+    })) as Producto[];
+
+    const nuevoUltimoDocumento = snapshot.docs[snapshot.docs.length - 1];
+
+    return { productos, ultimoDocumento: nuevoUltimoDocumento };
 }

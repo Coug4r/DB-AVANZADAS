@@ -1,0 +1,4 @@
+nmp create vite@latest [nombreProyecto]
+npm i
+npm install firebase
+

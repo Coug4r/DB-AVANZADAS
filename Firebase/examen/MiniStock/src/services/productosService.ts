@@ -1,6 +1,18 @@
 import {
     collection,
     addDoc,
+    onSnapshot,
+    doc,
+    updateDoc,
+    deleteDoc,
+    query,
+    where,
+    orderBy,
+    getDocs,
+    limit,
+    QueryDocumentSnapshot,
+    type DocumentData,
+    startAfter,
 } from 'firebase/firestore';
 
 import { db } from '../firebase';
@@ -34,3 +46,21 @@ export const guardarProducto = async (
     }
 }
 
+export const escucharProductos = (
+    callback: (productos: Producto[]) => void
+) => {
+    const productosRef = collection(db, "productos");
+
+    const unsubscribe = onSnapshot(productosRef, (querySnapshot) => {
+        const productos = querySnapshot.docs.map((documento) => ({
+            id: documento.id,
+            ...documento.data()
+        })) as Producto[];
+
+        callback(productos);
+    }, (error) => {
+        console.log("Error al escuchar productos: ", error);
+    });
+
+    return unsubscribe;
+}
